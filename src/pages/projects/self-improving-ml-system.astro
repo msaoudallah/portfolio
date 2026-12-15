@@ -1,0 +1,142 @@
+---
+import Layout from '../../components/Layout.astro';
+---
+
+<Layout
+  title="Self-Improving ML System"
+  description="A production-style ML pipeline that trains, evaluates, and automatically promotes the best model as new data arrives."
+>
+  <article class="article">
+    <a class="back" href="/portfolio/#projects">← Back to projects</a>
+    <h1>Self-Improving ML System</h1>
+    <p class="lede">
+      A production-style ML pipeline that trains, evaluates, and automatically promotes
+      the best model as new data arrives.
+    </p>
+
+    <section id="overview">
+      <h2 class="section-label">Overview</h2>
+      <p>
+        I built a small end-to-end ML system that trains, evaluates, and promotes
+        sentiment models without manual steps. It classifies financial sentences as
+        Positive, Neutral, or Negative, trains three model types on TF-IDF features,
+        scores each on a fixed benchmark, and replaces the serving model only when a new
+        one is strictly more accurate. FastAPI serves predictions, Celery and Redis run
+        the pipeline, and a watchdog detects new CSV batches. The target task follows
+        the Financial PhraseBank format (<code>text,label</code>, three classes); the
+        repo ships small sample CSVs to exercise the loop.
+      </p>
+    </section>
+
+    <section id="the-problem">
+      <h2 class="section-label">The Problem</h2>
+      <p>
+        Retraining on new data raises an easy-to-get-wrong question: is the new model
+        actually better? Doing it by hand — run a script, compare accuracy in a
+        spreadsheet, copy a file, restart the API — is slow and inconsistent. I wanted
+        to practice the lifecycle side of ML: versioned artifacts, one fixed benchmark,
+        an explicit promotion rule, and a serving path that switches models without a
+        redeploy. Sentiment was a useful testbed because training takes seconds.
+      </p>
+    </section>
+
+    <section id="architecture">
+      <h2 class="section-label">Architecture</h2>
+      <p>
+        Two events can start training: a CSV dropped into <code>data/incoming/</code>,
+        or <code>POST /train</code>, which queues a run on a fixed raw dataset path.
+      </p>
+      <pre><code>data/incoming/*.csv → watchdog ─┐
+                                ├→ Celery chain: train → evaluate → promote
+POST /train (raw CSV) ──────────┘
+        → registry (joblib + SQLite) → FastAPI /predict</code></pre>
+      <p>
+        Celery chains training, evaluation, and promotion over a Redis broker; the API
+        checks the production model id on each request and reloads the artifact when it
+        changes.
+      </p>
+    </section>
+
+    <section id="key-components">
+      <h2 class="section-label">Key Components</h2>
+      <ul>
+        <li>
+          <strong>Training.</strong> A pandas loader reads <code>text,label</code>
+          rows. Labels are <code>LabelEncoder</code>-encoded; features are TF-IDF
+          pipelined with <code>LogisticRegression</code>,
+          <code>RandomForestClassifier</code>, or <code>XGBClassifier</code>. Each
+          pipeline is saved with joblib and recorded in the registry with an id,
+          algorithm, path, and status <code>TRAINED</code>.
+        </li>
+        <li>
+          <strong>Evaluation.</strong> Every stored model is scored on a fixed
+          benchmark CSV; records hold accuracy plus weighted precision and recall,
+          tagged with the benchmark version.
+        </li>
+        <li>
+          <strong>Registry.</strong> SQLite with <code>Models</code>,
+          <code>Evaluations</code>, <code>DatasetBatches</code>, and
+          <code>ProductionModel</code> tables; joblib artifacts live on the local
+          filesystem.
+        </li>
+        <li>
+          <strong>Promotion.</strong> The registry returns the highest-accuracy
+          evaluation and current production accuracy. A candidate replaces production
+          only on strictly higher accuracy; ties keep the incumbent. The first
+          candidate is promoted as the initial production model. Each promotion row
+          stores the previous model id and a reason.
+        </li>
+        <li>
+          <strong>Serving API.</strong> FastAPI exposes <code>POST /predict</code>
+          (sentiment, confidence, model id; <code>503</code> if no production model),
+          <code>GET /current-model</code>, <code>GET /evaluations</code>, and
+          <code>POST /train</code>. Each prediction compares the registry's production
+          model id with the cached one and reloads the artifact if they differ.
+        </li>
+        <li>
+          <strong>Tests.</strong> Pytest unit tests mock registry I/O to check
+          evaluation records and promotion branches; an integration test checks
+          <code>/predict</code> responds.
+        </li>
+      </ul>
+    </section>
+
+    <section id="what-i-learned">
+      <h2 class="section-label">What I Learned</h2>
+      <p>
+        Three things stood out. A fixed benchmark does more for trust than a fancier
+        model; it makes "better" a repeatable comparison. Promotion as an append-only
+        history, with the previous model and a reason, is easier to reason about than
+        overwriting a "current model" field. Shortcuts surface in the code too: every
+        evaluation run re-scores all models and adds duplicate records, dataset
+        versions and statuses are placeholders, and the background test drifted out of
+        sync with the polling module. Lazy reloading on request also proved simpler
+        than freezing the model at startup.
+      </p>
+    </section>
+
+    <section id="tech-stack">
+      <h2 class="section-label">Tech Stack</h2>
+      <p>
+        Python 3.12, FastAPI, Celery + Redis, scikit-learn, XGBoost, pandas, joblib,
+        SQLite, watchdog, pytest, uv.
+      </p>
+    </section>
+
+    <section id="status">
+      <h2 class="section-label">Status &amp; Next Steps</h2>
+      <p>
+        The core loop works end to end: ingestion, three-model training, benchmark
+        evaluation, registry, strict promotion, the FastAPI endpoints, the Celery
+        chain, and directory watching are implemented; unit tests cover evaluation and
+        promotion, and an integration test covers <code>/predict</code>. Not built yet:
+        a dashboard or metrics endpoint, real dataset versioning, status transitions,
+        malformed-batch handling, hyperparameter capture, S3 storage, transformer
+        models, drift detection, A/B testing, and authentication. Next steps: record
+        batches and dataset versions, store training config, deduplicate evaluations,
+        fix the background-polling test, expose metrics, and measure the latency
+        target.
+      </p>
+    </section>
+  </article>
+</Layout>

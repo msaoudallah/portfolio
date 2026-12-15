@@ -1,0 +1,114 @@
+---
+import Layout from '../components/Layout.astro';
+---
+
+<Layout>
+  <section id="hero">
+    <h1>Mahmoud Saeed Ahmed</h1>
+    <p class="lead">ML Engineer — building production-style machine learning systems.</p>
+    <p>
+      I design and ship end-to-end ML pipelines: feature stores, model registries,
+      automated retraining, and real-time inference. I write about what I learn along the way.
+    </p>
+    <p><a href="#projects">View my projects →</a></p>
+  </section>
+
+  <section id="about">
+    <h2 class="section-label">Skills</h2>
+    <div class="skill-group">
+      <span class="skill-label">Languages</span>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">SQL</span>
+        <span class="chip">JavaScript</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <span class="skill-label">ML / Data</span>
+      <div class="chips">
+        <span class="chip">scikit-learn</span>
+        <span class="chip">XGBoost</span>
+        <span class="chip">pandas</span>
+        <span class="chip">Feast</span>
+        <span class="chip">PyTorch</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <span class="skill-label">MLOps</span>
+      <div class="chips">
+        <span class="chip">FastAPI</span>
+        <span class="chip">Docker</span>
+        <span class="chip">Kubernetes</span>
+        <span class="chip">MLflow</span>
+        <span class="chip">Redis</span>
+        <span class="chip">Celery</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <span class="skill-label">Web</span>
+      <div class="chips">
+        <span class="chip">HTML</span>
+        <span class="chip">CSS</span>
+        <span class="chip">Astro basics</span>
+      </div>
+    </div>
+    <h2 class="section-label spaced">About</h2>
+    <p>
+      ML engineer focused on production-style systems — feature stores, model registries,
+      automated retraining, and real-time inference. Currently writing about what I learn as I build.
+    </p>
+  </section>
+
+  <section id="projects">
+    <h2 class="section-label">Projects</h2>
+    <div class="projects-grid">
+      <article class="card">
+        <h3><a href="/portfolio/projects/self-improving-ml-system/">Self-Improving ML System</a></h3>
+        <p class="summary">
+          A production-style ML pipeline that trains, evaluates, and automatically promotes
+          the best model as new data arrives.
+        </p>
+        <div class="card-meta">
+          <span class="badge badge-featured">Featured</span>
+          <span class="chip">Python</span>
+          <span class="chip">FastAPI</span>
+          <span class="chip">scikit-learn</span>
+          <span class="chip">Model Registry</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Real-Time Fraud Detection Platform</h3>
+        <p class="summary">
+          Event-driven fraud detection with a Feast feature store, online inference,
+          and continuous retraining.
+        </p>
+        <div class="card-meta">
+          <span class="badge">In progress</span>
+          <span class="chip">Feast</span>
+          <span class="chip">MLOps</span>
+          <span class="chip">Kubernetes</span>
+          <span class="chip">Docker</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Parking Simulator</h3>
+        <p class="summary">
+          A browser-based parking simulation game built with vanilla JavaScript.
+        </p>
+        <div class="card-meta">
+          <span class="badge">Mini project</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">HTML5 Canvas</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 class="section-label">Contact</h2>
+    <p>
+      The best way to reach me is on GitHub:
+      <a href="https://github.com/msaoudallah">@msaoudallah</a>.
+    </p>
+  </section>
+</Layout>

@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = "Mahmoud Saeed Ahmed — ML Engineer building production-style machine learning systems." } = Astro.props;
+const siteName = 'Mahmoud Saeed Ahmed';
+const pageTitle = title ? `${title} · ${siteName}` : siteName;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap inner">
+        <a class="site-name" href="/portfolio/">Mahmoud Saeed Ahmed</a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/portfolio/#about">About</a>
+          <a href="/portfolio/#projects">Projects</a>
+          <a href="/portfolio/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap inner">
+        © 2026 Mahmoud Saeed Ahmed · <a href="https://github.com/msaoudallah">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>
